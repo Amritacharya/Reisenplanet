@@ -43,7 +43,7 @@ export default function Header() {
           <div className="hidden md:block">
             <Link
               href="/contact"
-              className="bg-secondary hover:bg-primary text-white font-abel text-lg font-medium px-8 py-3 rounded-full transition duration-300 transform hover:scale-105 shadow-lg flex items-center gap-2"
+              className="bg-primary hover:bg-secondary text-white font-abel text-lg font-medium px-8 py-3 rounded-full transition duration-300 transform hover:scale-105 shadow-lg flex items-center gap-2"
             >
               Book Now →
             </Link>

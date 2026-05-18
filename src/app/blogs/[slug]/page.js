@@ -1,5 +1,3 @@
-// src/app/blogs/[slug]/page.js
-
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Calendar, Clock, User, Share2, ArrowLeft } from 'lucide-react';
@@ -33,7 +31,6 @@ export default async function BlogDetailPage({ params }) {
     notFound();
   }
 
-  // Format date
   const publishDate = blog.publishedAt
     ? new Date(blog.publishedAt).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -42,14 +39,12 @@ export default async function BlogDetailPage({ params }) {
       })
     : 'Date not available';
 
-  // Rough reading time estimate
   const readingTime = blog.content
     ? Math.max(1, Math.ceil(blog.content.split(/\s+/).length / 200))
     : '?';
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero / Cover Image – clean, no text overlay */}
       <div className="relative h-[55vh] min-h-[460px] w-full lg:h-[65vh]">
         {blog.featuredImage ? (
           <Image
@@ -67,11 +62,8 @@ export default async function BlogDetailPage({ params }) {
           </div>
         )}
       </div>
-
-      {/* Main content – title and metadata below image */}
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 -mt-16 relative z-10">
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10 lg:p-12 mb-12">
-          {/* Categories */}
           {blog.categories?.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-5">
               {blog.categories.map((cat) => (
@@ -84,13 +76,10 @@ export default async function BlogDetailPage({ params }) {
               ))}
             </div>
           )}
-
-          {/* Title */}
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 font-adamina leading-tight mb-6">
             {blog.title}
           </h1>
 
-          {/* Metadata row */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-gray-600 text-sm md:text-base mb-10">
             <div className="flex items-center gap-2">
               <Calendar size={18} className="text-green-700" />
@@ -109,7 +98,6 @@ export default async function BlogDetailPage({ params }) {
           </div>
         </div>
 
-        {/* Back link + Article content */}
         <div className="mb-10">
           <Link
             href="/blogs"
@@ -124,12 +112,11 @@ export default async function BlogDetailPage({ params }) {
           </article>
         </div>
 
-        {/* Tags / Keywords */}
         {(blog.tags?.length > 0 || blog.keywords?.length > 0) && (
           <div className="mt-16 pt-10 border-t border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4">Tagged with:</h3>
             <div className="flex flex-wrap gap-2">
-              {[...(blog.tags || []), ...(blog.keywords || [])].map((tag) => (
+              {[...new Set([...(blog.tags || []), ...(blog.keywords || [])])].map((tag) => (
                 <span
                   key={tag}
                   className="bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-sm hover:bg-gray-200 transition-colors cursor-default"
@@ -141,7 +128,6 @@ export default async function BlogDetailPage({ params }) {
           </div>
         )}
 
-        {/* Share section */}
         <div className="mt-16 pt-10 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
           <div>
             <p className="text-gray-600 font-medium">Enjoyed this article? Share it:</p>

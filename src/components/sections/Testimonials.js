@@ -31,7 +31,7 @@ export default function Testimonials() {
               </div>
               <div>
                 <p className="font-adamina text-xl text-gray-900 font-medium">
-                 Ghumante Don
+                 Gust Adriaan
                 </p>
                 <p className="font-adamina text-base text-gray-600">
                   World Traveler

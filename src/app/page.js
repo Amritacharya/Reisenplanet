@@ -13,7 +13,7 @@ export default function Home() {
   <Hero />
   <PopularDestinations />
   <Services />
-   <UpcomingAdventures />
+  <UpcomingAdventures />
   <Testimonials />
   <Tours />
   <CallToAction />

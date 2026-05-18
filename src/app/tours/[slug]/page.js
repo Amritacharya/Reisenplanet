@@ -1,5 +1,3 @@
-// src/app/tours/[slug]/page.js
-
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import ItineraryAccordion from "@/components/ItineraryAccordion";

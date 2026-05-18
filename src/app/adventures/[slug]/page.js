@@ -1,5 +1,3 @@
-// src/app/adventures/[slug]/page.js
-
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import ItineraryAccordion from "@/components/ItineraryAccordion";
@@ -43,7 +41,6 @@ export default async function AdventureDetailPage({ params }) {
     notFound();
   }
 
-  // Price formatting
   let formattedPrice = adventure.price ?? "Contact for price";
   if (typeof adventure.price === "string" && !adventure.price.startsWith("$")) {
     formattedPrice = `$${Number(adventure.price).toLocaleString()}`;
@@ -53,7 +50,6 @@ export default async function AdventureDetailPage({ params }) {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Hero */}
       <div className="relative h-[60vh] min-h-[500px] w-full">
         {adventure.gallery?.length > 0 ? (
           <Image
@@ -88,10 +84,8 @@ export default async function AdventureDetailPage({ params }) {
         </div>
       </div>
 
-      {/* Main content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-20">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12">
-          {/* Left column - main content */}
           <div className="lg:col-span-2 space-y-16">
             {adventure.description && (
               <section>
@@ -121,7 +115,6 @@ export default async function AdventureDetailPage({ params }) {
               </section>
             )}
 
-            {/* Included & Excluded */}
             {(adventure.included?.length > 0 || adventure.excluded?.length > 0) && (
               <section>
                 <h2 className="text-3xl font-bold text-gray-900 mb-8 font-adamina">
@@ -129,7 +122,6 @@ export default async function AdventureDetailPage({ params }) {
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
-                  {/* Included */}
                   {adventure.included?.length > 0 && (
                     <div>
                       <h3 className="text-2xl font-semibold text-green-800 mb-6 flex items-center gap-3">
@@ -150,7 +142,6 @@ export default async function AdventureDetailPage({ params }) {
                     </div>
                   )}
 
-                  {/* Excluded */}
                   {adventure.excluded?.length > 0 && (
                     <div>
                       <h3 className="text-2xl font-semibold text-red-800 mb-6 flex items-center gap-3">
@@ -174,7 +165,6 @@ export default async function AdventureDetailPage({ params }) {
               </section>
             )}
 
-            {/* Itinerary */}
             {adventure.itinerary?.length > 0 && (
               <section>
                 <h2 className="text-3xl font-bold text-gray-900 mb-8 font-adamina">
@@ -185,7 +175,6 @@ export default async function AdventureDetailPage({ params }) {
             )}
           </div>
 
-          {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl shadow-xl p-8 sticky top-15">
               <div className="text-center mb-10">

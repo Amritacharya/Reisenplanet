@@ -22,10 +22,7 @@ export default function BlogsPage() {
         }
 
         const result = await res.json();
-        // Adjust based on your actual response structure
         const posts = result.data || result.blogs || result || [];
-
-        // Optional: filter only published (if API doesn't already)
         const published = posts.filter((post) => post.status === "published");
 
         setBlogs(published);
@@ -42,8 +39,7 @@ export default function BlogsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero / Header Section */}
-      <div className="bg-gradient-to-br from-green-800 to-teal-900 text-white">
+      <div className="bg-[#2e4f1f] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-adamina mb-6">
             Travel Stories & Tips
@@ -53,8 +49,6 @@ export default function BlogsPage() {
           </p>
         </div>
       </div>
-
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
         {loading ? (
           <div className="flex justify-center items-center py-32">
@@ -73,7 +67,6 @@ export default function BlogsPage() {
                 key={blog._id || blog.slug}
                 className="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col h-full"
               >
-                {/* Image */}
                 <div className="relative h-56 overflow-hidden">
                   {blog.featuredImage ? (
                     <Image
@@ -88,12 +81,9 @@ export default function BlogsPage() {
                       No image
                     </div>
                   )}
-
-                  {/* Optional overlay gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
                 </div>
 
-                {/* Content */}
                 <div className="p-6 flex flex-col flex-grow">
                   <h2 className="text-2xl font-bold text-gray-900 font-adamina mb-3 line-clamp-2 group-hover:text-green-800 transition-colors">
                     {blog.title}
@@ -103,7 +93,7 @@ export default function BlogsPage() {
                     {blog.excerpt}
                   </p>
 
-                  {/* Meta + Button */}
+
                   <div className="flex items-center justify-between mt-auto">
                     <div className="text-sm text-gray-500">
                       {blog.publishedAt

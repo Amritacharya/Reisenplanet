@@ -82,7 +82,6 @@ export default function UpcomingAdventures() {
     <section className="bg-white py-20">
       <div className="max-w-7xl mx-auto px-4 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Left content - unchanged */}
           <div className="lg:col-span-4">
             <h2 className="font-adamina text-4xl lg:text-5xl leading-tight text-gray-900">
               Upcoming Adventures You Can't Miss
@@ -92,7 +91,6 @@ export default function UpcomingAdventures() {
               Reserve your spot and start your next journey with Reisen.
             </p>
 
-            {/* Arrows */}
             <div className="flex gap-4 mt-20">
               <button
                 onClick={scrollLeft}
