@@ -44,10 +44,10 @@ export default function ContactSection() {
                     Call Us
                   </h4>
                   <a
-                    href="tel:+9779804161019"
+                    href="tel:+9779855055126"
                     className="text-gray-600 hover:text-blue-600 transition"
                   >
-                    +977-9804161019
+                    +977-9855055126
                   </a>
                 </div>
               </div>
@@ -61,10 +61,10 @@ export default function ContactSection() {
                     Email
                   </h4>
                   <a
-                    href="mailto:info@reisenplanet.com"
+                    href="mailto:reisenplanet@gmail.com"
                     className="text-gray-600 hover:text-blue-600 transition"
                   >
-                    info@reisenplanet.com
+                    reisenplanet@gmail.com
                   </a>
                 </div>
               </div>
