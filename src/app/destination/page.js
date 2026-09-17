@@ -1,77 +1,47 @@
-import { 
-  Mountain, 
-  MapPin, 
-  Leaf, 
+import Link from 'next/link';
+import {
+  Mountain,
+  MapPin,
+  Leaf,
   Footprints,
-  Sunrise 
+  Sunrise
 } from 'lucide-react';
+import { destinations } from '@/data/destinations';
+import { siteUrl } from '@/data/business';
+import JsonLd from '@/components/JsonLd';
 
-const destinations = [
-  {
-    id: 1,
-    name: "Pokhara",
-    region: "Gandaki Province",
-    image: "/images/destinations/pokhara.jpg",
-    description: "Lakes, caves, world peace pagoda & breathtaking Annapurna views",
-    highlights: ["Phewa Lake", "Paragliding", "Sarangkot Sunrise"],
-    badge: "Most Popular"
+export const metadata = {
+  title: "Nepal Destinations | Kathmandu, Pokhara, Everest, Annapurna & More",
+  description:
+    "Explore Nepal's top destinations for trekking and touring — Kathmandu, Pokhara, Chitwan, Lumbini, Everest, Annapurna, Upper Mustang and Langtang Valley.",
+  alternates: { canonical: "/destination" },
+  openGraph: {
+    title: "Explore Nepal's Most Beautiful Destinations | Reisen Planet",
+    description:
+      "From Himalayan giants to lush jungles and sacred sites — discover Nepal's top travel destinations.",
+    url: `${siteUrl}/destination`,
+    images: [{ url: "/images/destinations/everest.jpeg", width: 1200, height: 630 }],
   },
-  {
-    id: 2,
-    name: "Everest Region",
-    region: "Province No. 1",
-    image: "/images/destinations/everest.jpeg",
-    description: "Home of the world's highest peak – Mt. Everest (8,848m)",
-    highlights: ["Everest Base Camp", "Kala Patthar", "Namche Bazaar"],
-    badge: "Bucket List"
-  },
-  {
-    id: 3,
-    name: "Chitwan National Park",
-    region: "Bagmati Province",
-    image: "/images/destinations/everest.jpeg", // ← consider changing to chitwan.jpg ?
-    description: "Jungle safaris, rhinos, tigers & Tharu culture",
-    highlights: ["Jeep Safari", "Canoe Ride", "Elephant Breeding Center"],
-    badge: "Wildlife"
-  },
-  {
-    id: 4,
-    name: "Lumbini",
-    region: "Lumbini Province",
-    image: "/images/destinations/lumbini.webp",
-    description: "Birthplace of Lord Buddha – World Heritage Site",
-    highlights: ["Maya Devi Temple", "Monasteries", "Sacred Garden"],
-    badge: "Spiritual"
-  },
-  {
-    id: 5,
-    name: "Upper Mustang",
-    region: "Gandaki Province",
-    image: "/images/destinations/upper.webp",
-    description: "Forbidden kingdom with Tibetan culture & dramatic landscapes",
-    highlights: ["Lo Manthang", "Muktinath Temple", "Cave monasteries"],
-    badge: "Restricted Area"
-  },
-  {
-    id: 6,
-    name: "Langtang Valley",
-    region: "Bagmati Province",
-    image: "/images/destinations/langtang.webp",
-    description: "Tamang heritage, glaciers & beautiful alpine scenery",
-    highlights: ["Kyanjin Gompa", "Tserko Ri", "Langtang Lirung"],
-    badge: "Trekking"
-  },
-];
+};
+
+const destinationsListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  itemListElement: destinations.map((dest, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: `${siteUrl}/destination/${dest.slug}`,
+    name: dest.name,
+  })),
+};
 
 export default function Destinations() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-green-50 to-teal-50">
-      {/* Header - updated color */}
+    <div className="min-h-screen">
+      <JsonLd data={destinationsListSchema} />
       <div className="relative bg-[#2e4f1f] text-white overflow-hidden">
-        {/* Optional: very subtle texture/noise overlay */}
         <div className="absolute inset-0 opacity-15 bg-[url('/pattern-leaves.svg')] bg-repeat pointer-events-none"></div>
-        
-        {/* Optional: very soft radial gradient overlay for depth */}
+
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-transparent pointer-events-none"></div>
 
         <div className="relative container mx-auto px-4 py-16 md:py-24">
@@ -94,18 +64,17 @@ export default function Destinations() {
         </div>
       </div>
 
-      {/* Main Content - unchanged */}
       <div className="container mx-auto px-4 py-12 md:py-16 lg:py-20">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
           {destinations.map((dest) => (
-            <div 
-              key={dest.id}
-              className="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-emerald-100 flex flex-col h-full"
+            <Link
+              href={`/destination/${dest.slug}`}
+              key={dest.slug}
+              className="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-emerald-100 flex flex-col h-full max-w-sm mx-auto w-full"
             >
-              {/* Image */}
-              <div className="relative h-56 sm:h-64 overflow-hidden">
+              <div className="relative h-64 sm:h-72 overflow-hidden">
                 <img
-                  src={dest.image}
+                  src={dest.heroImage}
                   alt={dest.name}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
@@ -139,14 +108,13 @@ export default function Destinations() {
                 </div>
               </div>
 
-              {/* Content */}
               <div className="p-6 flex flex-col flex-grow">
                 <h3 className="text-2xl font-bold text-emerald-900 mb-2 group-hover:text-emerald-700 transition-colors">
                   {dest.name}
                 </h3>
                 
                 <p className="text-black-700/80 mb-4 flex-grow">
-                  {dest.description}
+                  {dest.tagline}
                 </p>
 
                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-emerald-100">
@@ -154,21 +122,20 @@ export default function Destinations() {
                     <Footprints size={16} />
                     <span>Explore</span>
                   </div>
-                  
-                  <button className="text-emerald-700 hover:text-emerald-900 font-medium text-sm flex items-center gap-1 transition-colors">
+
+                  <span className="text-emerald-700 group-hover:text-emerald-900 font-medium text-sm flex items-center gap-1 transition-colors">
                     View Packages
                     <Sunrise size={16} />
-                  </button>
+                  </span>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
-        {/* Call to action */}
         <div className="mt-16 md:mt-24 text-center">
-          <div className="inline-block p-1 bg-gradient-to-r from-emerald-700 to-teal-700 rounded-full">
-            <button className="px-10 py-5 bg-white rounded-full text-emerald-900 font-semibold text-lg hover:bg-emerald-50 transition-colors shadow-lg">
+          <div className="inline-block p-0.5 bg-gradient-to-r from-emerald-700 to-teal-700 rounded-full">
+            <button className="px-6 py-2.5 bg-white rounded-full text-emerald-900 font-semibold text-sm md:text-base hover:bg-emerald-50 transition-colors shadow-md">
               Plan Your Nepal Adventure →
             </button>
           </div>

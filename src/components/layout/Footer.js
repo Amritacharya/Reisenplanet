@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { MapPin, Globe, Mail, Instagram, Facebook, Linkedin, Twitter } from 'lucide-react';
+import { destinations } from '@/data/destinations';
 
 export default function Footer() {
+  const featuredDestinations = destinations.slice(0, 4);
+
   return (
     <footer className="bg-primary text-white py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -30,33 +33,38 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="font-adamina text-2xl mb-6">Company</h3>
+            <h3 className="font-adamina text-2xl mb-6">Explore</h3>
             <ul className="space-y-3 font-adamina text-lg">
-              <li><Link href="/about" className="hover:underline">About Us</Link></li>
-              <li><Link href="/community-blog" className="hover:underline">Community Blog</Link></li>
-              <li><Link href="/careers" className="hover:underline">Jobs & Careers</Link></li>
+              <li><Link href="/" className="hover:underline">Home</Link></li>
+              <li><Link href="/destination" className="hover:underline">Destinations</Link></li>
+              <li><Link href="/trekking" className="hover:underline">Trekking Adventures</Link></li>
+              <li><Link href="/blogs" className="hover:underline">Blog</Link></li>
               <li><Link href="/contact" className="hover:underline">Contact Us</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-adamina text-2xl mb-6">Services</h3>
+            <h3 className="font-adamina text-2xl mb-6">Popular Destinations</h3>
             <ul className="space-y-3 font-adamina text-lg">
-              <li><Link href="/tour-guide" className="hover:underline">Tour Guide</Link></li>
-              <li><Link href="/tour-booking" className="hover:underline">Tour Booking</Link></li>
-              <li><Link href="/hotel-booking" className="hover:underline">Hotel Booking</Link></li>
-              <li><Link href="/ticket-booking" className="hover:underline">Ticket Booking</Link></li>
-              <li><Link href="/rental-services" className="hover:underline">Rental Services</Link></li>
+              {featuredDestinations.map((dest) => (
+                <li key={dest.slug}>
+                  <Link href={`/destination/${dest.slug}`} className="hover:underline">
+                    {dest.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h3 className="font-adamina text-2xl mb-6">Resources</h3>
+            <h3 className="font-adamina text-2xl mb-6">Get In Touch</h3>
             <ul className="space-y-3 font-adamina text-lg">
-              <li><Link href="/blog" className="hover:underline">Blog</Link></li>
-              <li><Link href="/faqs" className="hover:underline">FAQs</Link></li>
-              <li><Link href="/terms" className="hover:underline">Terms of Service</Link></li>
-              <li><Link href="/privacy" className="hover:underline">Privacy Policy</Link></li>
+              <li>
+                <a href="tel:+9779855055126" className="hover:underline">+977 9855055126</a>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:underline">Plan a Custom Trip</Link>
+              </li>
             </ul>
           </div>
         </div>

@@ -2,34 +2,19 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import ItineraryAccordion from "@/components/ItineraryAccordion";
 import { Check, X } from "lucide-react";
+import { packages } from "@/data/packages";
+import { destinations } from "@/data/destinations";
+import { siteUrl } from "@/data/business";
+import { stripHtml } from "@/lib/text";
+import JsonLd from "@/components/JsonLd";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
-async function getTour(slug) {
-  if (!slug || slug === "undefined") {
-    console.error("Invalid slug received:", slug);
-    return null;
-  }
+function getTour(slug) {
+  return packages.find((pkg) => pkg.slug === slug) || null;
+}
 
-  try {
-    const url = `https://apireisenplanet.verticalsgrowth.com/api/v1/packages/${slug}`;
-    console.log(`Fetching tour: ${url}`);
-
-    const res = await fetch(url, {
-      cache: "no-store",
-      next: { revalidate: 0 },
-    });
-
-    if (!res.ok) {
-      console.error(`API error ${res.status} for slug "${slug}"`);
-      return null;
-    }
-
-    const data = await res.json();
-    console.log(`Loaded tour: ${data.title || "no title"} (slug: ${data.slug})`);
-    return data;
-  } catch (error) {
-    console.error("Fetch failed:", error.message);
-    return null;
-  }
+export function generateStaticParams() {
+  return packages.map((pkg) => ({ slug: pkg.slug }));
 }
 
 export default async function TourDetailPage({ params }) {
@@ -41,7 +26,6 @@ export default async function TourDetailPage({ params }) {
     notFound();
   }
 
-  // Price formatting
   let formattedPrice = tour.price ?? "Contact for price";
   if (typeof tour.price === "string") {
     if (!tour.price.startsWith("$")) {
@@ -51,9 +35,34 @@ export default async function TourDetailPage({ params }) {
     formattedPrice = `$${tour.price.toLocaleString()}`;
   }
 
+  const destination = tour.destinations?.length
+    ? destinations.find((d) => d.slug === tour.destinations[0])
+    : null;
+
+  const tourSchema = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: tour.title,
+    description: stripHtml(tour.description),
+    image: tour.gallery?.map((img) => `${siteUrl}${img}`),
+    touristType: tour.category,
+    itinerary: tour.itinerary?.map((day) => ({
+      "@type": "TouristAttraction",
+      name: `${day.day} - ${day.title}`,
+      description: day.description,
+    })),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: typeof tour.price === "number" ? tour.price : undefined,
+      availability: "https://schema.org/InStock",
+      url: `${siteUrl}/tours/${tour.slug}`,
+    },
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
-      {/* Hero */}
+      <JsonLd data={tourSchema} />
       <div className="relative h-[60vh] min-h-[500px] w-full">
         {tour.gallery?.length > 0 ? (
           <Image
@@ -88,10 +97,17 @@ export default async function TourDetailPage({ params }) {
         </div>
       </div>
 
-      {/* Main content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-20">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: "/" },
+            ...(destination
+              ? [{ name: destination.name, href: `/destination/${destination.slug}` }]
+              : []),
+            { name: tour.title, href: `/tours/${tour.slug}` },
+          ]}
+        />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12">
-          {/* Left column - main content */}
           <div className="lg:col-span-2 space-y-16">
             {tour.description && (
               <section>
@@ -121,7 +137,6 @@ export default async function TourDetailPage({ params }) {
               </section>
             )}
 
-            {/* Included & Excluded */}
             {(tour.included?.length > 0 || tour.excluded?.length > 0) && (
               <section>
                 <h2 className="text-3xl font-bold text-gray-900 mb-8 font-adamina">
@@ -129,7 +144,6 @@ export default async function TourDetailPage({ params }) {
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
-                  {/* Included */}
                   {tour.included?.length > 0 && (
                     <div>
                       <h3 className="text-2xl font-semibold text-green-800 mb-6 flex items-center gap-3">
@@ -150,7 +164,6 @@ export default async function TourDetailPage({ params }) {
                     </div>
                   )}
 
-                  {/* Excluded */}
                   {tour.excluded?.length > 0 && (
                     <div>
                       <h3 className="text-2xl font-semibold text-red-800 mb-6 flex items-center gap-3">
@@ -174,7 +187,6 @@ export default async function TourDetailPage({ params }) {
               </section>
             )}
 
-            {/* Itinerary */}
             {tour.itinerary?.length > 0 && (
               <section>
                 <h2 className="text-3xl font-bold text-gray-900 mb-8 font-adamina">
@@ -185,7 +197,6 @@ export default async function TourDetailPage({ params }) {
             )}
           </div>
 
-          {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl shadow-xl p-8 sticky top-15">
               <div className="text-center mb-10">
@@ -222,11 +233,23 @@ export async function generateMetadata({ params }) {
   const tour = await getTour(slug);
 
   if (!tour) {
-    return { title: "Tour Not Found | Reisen Planet" };
+    return { title: "Tour Not Found" };
   }
 
+  const description =
+    stripHtml(tour.description).substring(0, 160) || "Discover this amazing tour package with us";
+
   return {
-    title: `${tour.title} | Reisen Planet`,
-    description: tour.description?.substring(0, 160) || "Discover this amazing tour package with us",
+    title: tour.title,
+    description,
+    alternates: { canonical: `/tours/${tour.slug}` },
+    keywords: [tour.title, tour.category, "Nepal tour package", ...(tour.destinations || [])],
+    openGraph: {
+      title: `${tour.title} | Reisen Planet`,
+      description,
+      url: `${siteUrl}/tours/${tour.slug}`,
+      images: tour.gallery?.map((img) => ({ url: img, width: 1200, height: 630 })),
+      type: "website",
+    },
   };
 }

@@ -1,5 +1,7 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import JsonLd from "@/components/JsonLd";
+import { business, siteUrl as canonicalSiteUrl } from "@/data/business";
 import "./globals.css";
 
 const siteUrl = "https://reisenplanet.com/";
@@ -76,10 +78,34 @@ export const metadata = {
   },
 };
 
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "TravelAgency",
+  name: business.name,
+  alternateName: business.alternateName,
+  url: business.url,
+  logo: business.logo,
+  image: `${canonicalSiteUrl}/images/hero.jpg`,
+  description:
+    "Planet Treks Pvt. Ltd is a Nepal-based travel agency offering trekking adventures, Nepal tour packages, cultural tours, pilgrimage tours, and customized travel experiences.",
+  email: business.email,
+  telephone: business.telephone,
+  priceRange: "$$",
+  address: {
+    "@type": "PostalAddress",
+    ...business.address,
+  },
+  areaServed: {
+    "@type": "Country",
+    name: "Nepal",
+  },
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        <JsonLd data={organizationSchema} />
         <Header />
         {children}
         <Footer />

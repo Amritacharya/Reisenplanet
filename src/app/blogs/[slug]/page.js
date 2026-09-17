@@ -2,24 +2,17 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Calendar, Clock, User, Share2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { blogs } from '@/data/blogs';
+import { business, siteUrl } from '@/data/business';
+import JsonLd from '@/components/JsonLd';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
-async function getBlog(slug) {
-  try {
-    const res = await fetch(`https://apireisenplanet.verticalsgrowth.com/api/v1/blogs/${slug}`, {
-      cache: 'no-store',
-    });
+function getBlog(slug) {
+  return blogs.find((blog) => blog.slug === slug) || null;
+}
 
-    if (!res.ok) {
-      console.error(`Blog fetch failed: ${res.status} for slug ${slug}`);
-      return null;
-    }
-
-    const result = await res.json();
-    return result.data || result.blog || result || null;
-  } catch (error) {
-    console.error('Error fetching blog:', error);
-    return null;
-  }
+export function generateStaticParams() {
+  return blogs.map((blog) => ({ slug: blog.slug }));
 }
 
 export default async function BlogDetailPage({ params }) {
@@ -43,8 +36,32 @@ export default async function BlogDetailPage({ params }) {
     ? Math.max(1, Math.ceil(blog.content.split(/\s+/).length / 200))
     : '?';
 
+  const blogSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: blog.title,
+    description: blog.excerpt,
+    image: blog.featuredImage ? `${siteUrl}${blog.featuredImage}` : undefined,
+    datePublished: blog.publishedAt,
+    dateModified: blog.publishedAt,
+    author: {
+      '@type': 'Organization',
+      name: blog.author?.name || business.name,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: business.name,
+      logo: {
+        '@type': 'ImageObject',
+        url: business.logo,
+      },
+    },
+    mainEntityOfPage: `${siteUrl}/blogs/${blog.slug}`,
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
+      <JsonLd data={blogSchema} />
       <div className="relative h-[55vh] min-h-[460px] w-full lg:h-[65vh]">
         {blog.featuredImage ? (
           <Image
@@ -64,6 +81,13 @@ export default async function BlogDetailPage({ params }) {
       </div>
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 -mt-16 relative z-10">
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10 lg:p-12 mb-12">
+          <Breadcrumbs
+            items={[
+              { name: 'Home', href: '/' },
+              { name: 'Blog', href: '/blogs' },
+              { name: blog.title, href: `/blogs/${blog.slug}` },
+            ]}
+          />
           {blog.categories?.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-5">
               {blog.categories.map((cat) => (
@@ -164,7 +188,7 @@ export async function generateMetadata({ params }) {
 
   if (!blog) {
     return {
-      title: 'Blog Not Found | Reisen Planet',
+      title: 'Blog Not Found',
     };
   }
 
@@ -172,11 +196,14 @@ export async function generateMetadata({ params }) {
   const seoDesc = blog.seo?.metaDescription || blog.excerpt?.substring(0, 160) || '';
 
   return {
-    title: `${seoTitle} | Reisen Planet`,
+    title: seoTitle,
     description: seoDesc,
+    alternates: { canonical: `/blogs/${blog.slug}` },
+    keywords: [...(blog.tags || []), ...(blog.keywords || [])],
     openGraph: {
       title: seoTitle,
       description: seoDesc,
+      url: `${siteUrl}/blogs/${blog.slug}`,
       type: 'article',
       publishedTime: blog.publishedAt,
       images: blog.featuredImage ? [{ url: blog.featuredImage }] : undefined,
