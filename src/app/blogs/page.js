@@ -1,44 +1,42 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { blogs as blogsData } from "@/data/blogs";
+import { siteUrl } from "@/data/business";
+import JsonLd from "@/components/JsonLd";
+
+const blogs = blogsData.filter((post) => post.status === "published");
+
+export const metadata = {
+  title: "Travel Blog | Nepal Trekking Tips & Travel Guides",
+  description:
+    "Read travel guides and tips on trekking in Nepal, the best season to visit, Kathmandu sightseeing, and Chitwan wildlife safaris from Reisen Planet.",
+  alternates: { canonical: "/blogs" },
+  openGraph: {
+    title: "Travel Stories & Tips",
+    description:
+      "Articles on trekking, destinations, culture, and travel advice from Nepal.",
+    url: `${siteUrl}/blogs`,
+  },
+};
+
+const blogsListSchema = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  name: "Reisen Planet Travel Blog",
+  url: `${siteUrl}/blogs`,
+  blogPost: blogs.map((blog) => ({
+    "@type": "BlogPosting",
+    headline: blog.title,
+    url: `${siteUrl}/blogs/${blog.slug}`,
+    datePublished: blog.publishedAt,
+    image: blog.featuredImage ? `${siteUrl}${blog.featuredImage}` : undefined,
+  })),
+};
 
 export default function BlogsPage() {
-  const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    async function fetchBlogs() {
-      try {
-        setLoading(true);
-        const res = await fetch("https://apireisenplanet.verticalsgrowth.com/api/v1/blogs", {
-          cache: "no-store",
-        });
-
-        if (!res.ok) {
-          throw new Error(`Failed to fetch blogs: ${res.status}`);
-        }
-
-        const result = await res.json();
-        const posts = result.data || result.blogs || result || [];
-        const published = posts.filter((post) => post.status === "published");
-
-        setBlogs(published);
-      } catch (err) {
-        console.error("Error fetching blogs:", err);
-        setError("Could not load blog posts. Please try again later.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchBlogs();
-  }, []);
-
   return (
     <div className="min-h-screen bg-gray-50">
+      <JsonLd data={blogsListSchema} />
       <div className="bg-[#2e4f1f] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-adamina mb-6">
@@ -50,13 +48,7 @@ export default function BlogsPage() {
         </div>
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
-        {loading ? (
-          <div className="flex justify-center items-center py-32">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-700"></div>
-          </div>
-        ) : error ? (
-          <div className="text-center py-20 text-red-600 text-xl">{error}</div>
-        ) : blogs.length === 0 ? (
+        {blogs.length === 0 ? (
           <div className="text-center py-20 text-gray-500 text-xl">
             No blog posts available yet. Check back soon!
           </div>

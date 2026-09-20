@@ -2,34 +2,18 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import ItineraryAccordion from "@/components/ItineraryAccordion";
 import { Check, X } from "lucide-react";
+import { adventures } from "@/data/adventures";
+import { siteUrl } from "@/data/business";
+import { stripHtml } from "@/lib/text";
+import JsonLd from "@/components/JsonLd";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
-async function getAdventure(slug) {
-  if (!slug || slug === "undefined") {
-    console.error("Invalid slug received:", slug);
-    return null;
-  }
+function getAdventure(slug) {
+  return adventures.find((adv) => adv.slug === slug) || null;
+}
 
-  try {
-    const url = `https://apireisenplanet.verticalsgrowth.com/api/v1/adventures/${slug}`;
-    console.log(`Fetching: ${url}`);
-
-    const res = await fetch(url, {
-      cache: "no-store",
-      next: { revalidate: 0 },
-    });
-
-    if (!res.ok) {
-      console.error(`API error ${res.status} for slug "${slug}"`);
-      return null;
-    }
-
-    const data = await res.json();
-    console.log(`Loaded: ${data.title || "no title"} (slug: ${data.slug})`);
-    return data;
-  } catch (error) {
-    console.error("Fetch failed:", error.message);
-    return null;
-  }
+export function generateStaticParams() {
+  return adventures.map((adv) => ({ slug: adv.slug }));
 }
 
 export default async function AdventureDetailPage({ params }) {
@@ -48,8 +32,30 @@ export default async function AdventureDetailPage({ params }) {
     formattedPrice = `$${adventure.price.toLocaleString()}`;
   }
 
+  const adventureSchema = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: adventure.title,
+    description: stripHtml(adventure.description),
+    image: adventure.gallery?.map((img) => `${siteUrl}${img}`),
+    touristType: adventure.difficulty,
+    itinerary: adventure.itinerary?.map((day) => ({
+      "@type": "TouristAttraction",
+      name: `${day.day} - ${day.title}`,
+      description: day.description,
+    })),
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: typeof adventure.price === "number" ? adventure.price : undefined,
+      availability: "https://schema.org/InStock",
+      url: `${siteUrl}/adventures/${adventure.slug}`,
+    },
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
+      <JsonLd data={adventureSchema} />
       <div className="relative h-[60vh] min-h-[500px] w-full">
         {adventure.gallery?.length > 0 ? (
           <Image
@@ -85,6 +91,13 @@ export default async function AdventureDetailPage({ params }) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-20">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: "/" },
+            { name: "Trekking", href: "/trekking" },
+            { name: adventure.title, href: `/adventures/${adventure.slug}` },
+          ]}
+        />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12">
           <div className="lg:col-span-2 space-y-16">
             {adventure.description && (
@@ -206,11 +219,23 @@ export async function generateMetadata({ params }) {
   const adventure = await getAdventure(slug);
 
   if (!adventure) {
-    return { title: "Adventure Not Found | Reisen Planet" };
+    return { title: "Adventure Not Found" };
   }
 
+  const description =
+    stripHtml(adventure.description).substring(0, 160) || "Explore this amazing adventure with us";
+
   return {
-    title: `${adventure.title} | Reisen Planet`,
-    description: adventure.description?.substring(0, 160) || "Explore this amazing adventure with us",
+    title: adventure.title,
+    description,
+    alternates: { canonical: `/adventures/${adventure.slug}` },
+    keywords: [adventure.title, adventure.difficulty, "Nepal trekking", ...(adventure.destinations || [])],
+    openGraph: {
+      title: `${adventure.title} | Reisen Planet`,
+      description,
+      url: `${siteUrl}/adventures/${adventure.slug}`,
+      images: adventure.gallery?.map((img) => ({ url: img, width: 1200, height: 630 })),
+      type: "website",
+    },
   };
 }

@@ -1,8 +1,42 @@
 import React from "react";
 import {MapPin, Phone, Mail} from 'lucide-react'
+import JsonLd from "@/components/JsonLd";
+import ContactForm from "@/components/sections/ContactForm";
+import { business, siteUrl } from "@/data/business";
+
+export const metadata = {
+  title: "Contact Us",
+  description:
+    "Get in touch with Reisen Planet in Thamel, Kathmandu to plan your Nepal trekking or tour package. Call, WhatsApp or send us a message.",
+  alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact Reisen Planet",
+    description: "Plan your Nepal trekking or tour package — call, WhatsApp or message us.",
+    url: `${siteUrl}/contact`,
+  },
+};
+
+const contactPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  name: "Contact Reisen Planet",
+  url: `${siteUrl}/contact`,
+  about: {
+    "@type": "TravelAgency",
+    name: business.name,
+    telephone: business.telephone,
+    email: business.email,
+    address: {
+      "@type": "PostalAddress",
+      ...business.address,
+    },
+  },
+};
+
 export default function ContactSection() {
   return (
     <section className="bg-gradient-to-b from-white to-gray-50 py-10 px-6">
+      <JsonLd data={contactPageSchema} />
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900">
@@ -44,10 +78,10 @@ export default function ContactSection() {
                     Call Us
                   </h4>
                   <a
-                    href="tel:+9779804161019"
+                    href="tel:+9779855055126"
                     className="text-gray-600 hover:text-blue-600 transition"
                   >
-                    +977-9804161019
+                    +977-9855055126
                   </a>
                 </div>
               </div>
@@ -61,10 +95,10 @@ export default function ContactSection() {
                     Email
                   </h4>
                   <a
-                    href="mailto:info@reisenplanet.com"
+                    href={`mailto:${business.email}`}
                     className="text-gray-600 hover:text-blue-600 transition"
                   >
-                    info@reisenplanet.com
+                    {business.email}
                   </a>
                 </div>
               </div>
@@ -87,63 +121,7 @@ export default function ContactSection() {
               Send Us a Message
             </h3>
 
-            <form className="space-y-6">
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                  placeholder="John Doe"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  required
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                  placeholder="you@example.com"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Subject
-                </label>
-                <select
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-                >
-                  <option>Booking Inquiry</option>
-                  <option>Customer Support</option>
-                  <option>Custom Trip Planning</option>
-                  <option>Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Message
-                </label>
-                <textarea
-                  rows={5}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                  placeholder="Tell us how we can help..."
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-[#2f4f1f] text-white py-4 rounded-xl font-semibold text-lg transition shadow-md"
-              >
-                Send Message
-              </button>
-            </form>
+            <ContactForm />
           </div>
 
         </div>

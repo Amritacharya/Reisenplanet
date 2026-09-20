@@ -1,3 +1,5 @@
+import { siteUrl } from "@/data/business";
+
 export default function robots() {
   return {
     rules: [
@@ -7,8 +9,8 @@ export default function robots() {
       },
     ],
 
-    sitemap: "https://reisenplanet.com/sitemap.xml",
+    sitemap: `${siteUrl}/sitemap.xml`,
 
-    host: "https://reisenplanet.com",
+    host: siteUrl,
   };
 }

@@ -1,64 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Clock, Users } from "lucide-react";
-import { useRouter } from "next/navigation"; 
+import { useRouter } from "next/navigation";
+import { packages } from "@/data/packages";
+
+const tours = packages.map((item) => ({
+  title: item.title,
+  image: item.gallery?.[0] || "/images/placeholder.jpg",
+  duration: item.duration,
+  guests: item.guests || "2 - 8 guests",
+  price: `$${Number(item.price).toFixed(2)}`,
+  category: item.category,
+  slug: item.slug,
+}));
 
 export default function FeaturedTours() {
   const [activeTab, setActiveTab] = useState("Group Tour");
-  const [tours, setTours] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   const router = useRouter();
 
   const tabs = ["Group Tour", "Private Tour", "Family Tour", "Honeymoon"];
-
-  useEffect(() => {
-    async function fetchTours() {
-      try {
-        setLoading(true);
-        const res = await fetch("https://apireisenplanet.verticalsgrowth.com/api/v1/packages", {
-          method: "GET",
-          headers: {
-            "Accept": "application/json",
-          },
-          cache: "no-store", 
-        });
-
-        if (!res.ok) {
-          throw new Error(`API error: ${res.status}`);
-        }
-
-        const data = await res.json();
-
-        const formattedTours = (data.data || data.packages || data.results || data || []).map((item) => ({
-          title: item.title || item.name || "Untitled Tour",
-          image: item.gallery?.[0] || item.image || item.mainImage || "/images/placeholder.jpg",
-          duration: item.duration || "N/A",
-          guests: item.guests || "2 - 8 guests", 
-          price: item.price
-            ? typeof item.price === "number"
-              ? `$${item.price.toFixed(2)}`
-              : item.price.startsWith("$")
-                ? item.price
-                : `$${item.price}`
-            : "$0.00",
-          category: item.category || item.type || "Group Tour",
-          slug: item.slug, 
-        }));
-
-        setTours(formattedTours);
-      } catch (err) {
-        console.error("Failed to fetch tours:", err);
-        setError("Could not load featured tours. Please try again later.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchTours();
-  }, []);
 
   const filteredTours = tours.filter(
     (tour) => tour.category === activeTab
@@ -73,7 +35,6 @@ export default function FeaturedTours() {
   return (
     <section className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4">
-        {/* HEADER */}
         <div className="mb-10">
           <h2 className="font-adamina text-4xl text-gray-900">
             Our Featured Tours
@@ -83,7 +44,6 @@ export default function FeaturedTours() {
           </p>
         </div>
 
-        {/* TABS */}
         <div className="flex flex-wrap gap-4 mb-12">
           {tabs.map((tab) => (
             <button
@@ -102,14 +62,7 @@ export default function FeaturedTours() {
           ))}
         </div>
 
-        {/* LOADING / ERROR / CONTENT */}
-        {loading ? (
-          <div className="text-center py-12 text-gray-500">
-            Loading featured tours...
-          </div>
-        ) : error ? (
-          <div className="text-center py-12 text-red-600">{error}</div>
-        ) : filteredTours.length === 0 ? (
+        {filteredTours.length === 0 ? (
           <div className="text-center py-12 text-gray-500">
             No tours found in this category.
           </div>
@@ -121,30 +74,26 @@ export default function FeaturedTours() {
                 onClick={() => handleCardClick(tour.slug)}
                 className="rounded-2xl border border-gray-200 overflow-hidden bg-white cursor-pointer hover:shadow-xl transition-shadow duration-300"
               >
-                {/* IMAGE */}
                 <div className="relative h-[260px]">
                   <img
                     src={tour.image}
                     alt={tour.title}
                     className="w-full h-full object-cover"
                     onError={(e) => {
-                      e.currentTarget.src = "/images/placeholder.jpg"; // fallback image
+                      e.currentTarget.src = "/images/placeholder.jpg";
                     }}
                   />
 
-                  {/* BADGE */}
                   <span className="absolute top-4 left-4 bg-white px-4 py-1 rounded-full text-sm shadow">
                     Top Rated
                   </span>
                 </div>
 
-                {/* CONTENT */}
                 <div className="p-6">
                   <h3 className="text-lg font-medium text-gray-900 leading-snug">
                     {tour.title}
                   </h3>
 
-                  {/* META */}
                   <div className="flex items-center gap-6 text-sm text-gray-600 mt-4">
                     <div className="flex items-center gap-2">
                       <Clock size={16} />
@@ -156,7 +105,6 @@ export default function FeaturedTours() {
                     </div>
                   </div>
 
-                  {/* PRICE */}
                   <div className="mt-6 text-lg font-semibold text-gray-900">
                     {tour.price}
                     <span className="text-sm font-normal text-gray-600">
